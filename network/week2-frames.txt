@@ -1,0 +1,11 @@
+File name:           /tmp/week2.pcapng
+File type:           Wireshark/... - pcapng
+Number of packets:   52
+1	172.19.0.3	41796	172.19.0.2	8000	0x0002
+2	172.19.0.2	8000	172.19.0.3	41796	0x0012
+3	172.19.0.3	41796	172.19.0.2	8000	0x0010
+18	172.19.0.3	41796	172.19.0.2	8000	0x0018	POST	/api/detect/image		multipart/form-data; boundary=------------------------yh2MWZBNrhCvdDmYgExYHy
+48	172.19.0.2	8000	172.19.0.3	41796	0x0018		/api/detect/image	200	application/json
+18	form-data;name="file";filename="20233351_test.jpg"
+HTTP 200 JSON extracted from capture, with media_base64 omitted in this excerpt
+{"detections": [{"label": "person", "confidence": 0.8167, "xyxy": [50.2, 391.0, 243.6, 908.1]}, {"label": "bus", "confidence": 0.8113, "xyxy": [29.0, 229.5, 802.3, 740.6]}, {"label": "person", "confidence": 0.8032, "xyxy": [219.2, 400.0, 344.9, 853.9]}, {"label": "person", "confidence": 0.5715, "xyxy": [667.8, 354.8, 810.0, 871.8]}, {"label": "person", "confidence": 0.2837, "xyxy": [0.0, 586.0, 81.3, 865.2]}], "counts": {"person": 4, "bus": 1}, "total": 5, "media_type": "image/jpeg", "processing_ms": 32.2}

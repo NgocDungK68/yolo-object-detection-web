@@ -1,0 +1,14 @@
+ Container yolo-detection-backend-1 Recreate
+ Container yolo-detection-backend-1 Recreated
+ Container yolo-detection-backend-1 Starting
+ Container yolo-detection-backend-1 Started
+ Container yolo-detection-backend-1 Waiting
+ Container yolo-detection-backend-1 Healthy
+NAME                        IMAGE                 COMMAND                  SERVICE    CREATED              STATUS                        PORTS
+yolo-detection-backend-1    yolo-backend:local    "uvicorn main:app --…"   backend    7 seconds ago        Up 5 seconds (healthy)        8000/tcp
+yolo-detection-frontend-1   yolo-frontend:local   "/docker-entrypoint.…"   frontend   About a minute ago   Up About a minute (healthy)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      2048       127.0.0.1:8000      0.0.0.0:*    users:(("uvicorn",pid=1,fd=6))
+200
+Connecting to backend:8000 (172.19.0.2:8000)
+wget: can't connect to remote host (172.19.0.2): Connection refused

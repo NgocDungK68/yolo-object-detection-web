@@ -1,0 +1,5 @@
+OPTIONS with Origin: https://example.org
+HTTP/2 400
+access-control-allow-headers: Accept, Accept-Language, Content-Language, Content-Type, X-Demo-Preflight
+access-control-allow-methods: POST
+Disallowed CORS origin

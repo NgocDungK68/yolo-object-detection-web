@@ -1,0 +1,11 @@
+2026-12-25T03:07:41+07:00
+oversize.jpg
+{"detail":"File tối đa 20 MiB."}
+HTTP 413
+long.mp4
+{"detail":"Video tối đa 5 giây."}
+HTTP 422
+{"default_confidence":0.25,"max_upload_mb":20,"max_video_seconds":5,"max_video_width":1280,"max_video_height":720}
+NAME                        IMAGE                 COMMAND                  SERVICE    CREATED              STATUS                        PORTS
+yolo-detection-backend-1    yolo-backend:local    "sh -c 'exec uvicorn…"   backend    About a minute ago   Up About a minute (healthy)   8000/tcp
+yolo-detection-frontend-1   yolo-frontend:local   "/docker-entrypoint.…"   frontend   3 minutes ago        Up 3 minutes (healthy)        0.0.0.0:8080->80/tcp, [::]:8080->80/tcp

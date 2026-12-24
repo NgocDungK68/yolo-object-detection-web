@@ -1,0 +1,65 @@
+2026-12-25T03:18:14+07:00
+Client capture interface: eth0 in dedicated Docker Desktop container
+yolo-20233351-web.onrender.com A
+yolo-20233351-web.onrender.com.	7 IN	CNAME	gcp-us-west1-1.origin.onrender.com.
+gcp-us-west1-1.origin.onrender.com. 293	IN CNAME gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net.
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 293 IN A	216.24.57.16
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 293 IN A	216.24.57.18
+gcp-us-west1-1.origin.onrender.com. 293	IN CNAME gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net.
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 293 IN A	216.24.57.16
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 293 IN A	216.24.57.18
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 293 IN A	216.24.57.16
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 293 IN A	216.24.57.18
+gcp-us-west1-1.origin.onrender.com. 7 IN CNAME	gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net.
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 293 IN A	216.24.57.16
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 293 IN A	216.24.57.18
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 189 IN A	216.24.57.16
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 189 IN A	216.24.57.18
+yolo-20233351-web.onrender.com AAAA
+yolo-20233351-web.onrender.com CNAME
+yolo-20233351-web.onrender.com.	293 IN	CNAME	gcp-us-west1-1.origin.onrender.com.
+yolo-20233351-api.onrender.com A
+yolo-20233351-api.onrender.com.	293 IN	CNAME	gcp-us-west1-1.origin.onrender.com.
+gcp-us-west1-1.origin.onrender.com. 293	IN CNAME gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net.
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 293 IN A	216.24.57.16
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 293 IN A	216.24.57.18
+gcp-us-west1-1.origin.onrender.com. 293	IN CNAME gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net.
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 293 IN A	216.24.57.16
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 293 IN A	216.24.57.18
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 293 IN A	216.24.57.16
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 293 IN A	216.24.57.18
+yolo-20233351-api.onrender.com AAAA
+yolo-20233351-api.onrender.com CNAME
+yolo-20233351-api.onrender.com.	300 IN	CNAME	gcp-us-west1-1.origin.onrender.com.
+Selected backend edge IPv4: 216.24.57.16
+
+; <<>> DiG 9.20.30 <<>> yolo-20233351-api.onrender.com A
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 15564
+;; flags: qr rd ra; QUERY: 1, ANSWER: 9, AUTHORITY: 0, ADDITIONAL: 0
+
+;; QUESTION SECTION:
+;yolo-20233351-api.onrender.com.	IN	A
+
+;; ANSWER SECTION:
+yolo-20233351-api.onrender.com.	292 IN	CNAME	gcp-us-west1-1.origin.onrender.com.
+gcp-us-west1-1.origin.onrender.com. 292	IN CNAME gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net.
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 292 IN A	216.24.57.16
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 292 IN A	216.24.57.18
+gcp-us-west1-1.origin.onrender.com. 292	IN CNAME gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net.
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 292 IN A	216.24.57.16
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 292 IN A	216.24.57.18
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 292 IN A	216.24.57.16
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 292 IN A	216.24.57.18
+
+;; Query time: 0 msec
+;; SERVER: 192.168.65.7#53(192.168.65.7) (UDP)
+;; WHEN: Thu Dec 24 20:18:15 UTC 2026
+;; MSG SIZE  rcvd: 261
+
+POST /api/detect/image name=20233351_test.jpg HTTP 200
+tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+1047 packets captured
+1047 packets received by filter
+0 packets dropped by kernel

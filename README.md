@@ -5,8 +5,8 @@ Mini project học phần Mạng máy tính. Ứng dụng phát hiện đối t�
 | Hạng mục | Thông tin |
 | --- | --- |
 | Thành viên | Trần Ngọc Dũng (20233351) |
-| Frontend Render | `https://<frontend>.onrender.com` (URL giữ chỗ) |
-| Health check Render | `https://<backend>.onrender.com/health` (URL giữ chỗ) |
+| Frontend Render | [yolo-20233351-web.onrender.com](https://yolo-20233351-web.onrender.com) |
+| Health check Render | [yolo-20233351-api.onrender.com/health](https://yolo-20233351-api.onrender.com/health) |
 | Công cụ AI | Codex hỗ trợ lập trình, kiểm thử và biên soạn tài liệu |
 
 ## Kiến trúc
@@ -21,7 +21,12 @@ FastAPI nạp mô hình một lần khi khởi động và xử lý một tác v
 
 ## Chạy cục bộ trên WSL2
 
-Môi trường yêu cầu Python 3.12 và Node.js 22. Backend sử dụng OpenCV headless và FFmpeg đóng gói qua `imageio-ffmpeg`. Lần khởi động đầu tiên cần tải trọng số YOLO nếu chưa có trong thư mục làm việc.
+Môi trường yêu cầu Python 3.12, gói `python3.12-venv` và Node.js 22. Backend sử dụng OpenCV headless và FFmpeg đóng gói qua `imageio-ffmpeg`. Lần khởi động đầu tiên tải trọng số YOLO nếu thư mục làm việc chưa có tệp mô hình.
+
+```bash
+git clone https://github.com/NgocDungK68/yolo-object-detection-web.git
+cd yolo-object-detection-web
+```
 
 **Terminal backend** (từ thư mục gốc)
 
@@ -39,6 +44,7 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 ```bash
 cd frontend
 npm ci
+npm run build
 npm run dev -- --host 0.0.0.0 --strictPort
 ```
 
@@ -118,7 +124,7 @@ curl -sS -F 'file=@test.jpg' -F confidence=0.25 \
 | Video MP4 | 5 giây, 1280×720, 30 fps và 150 khung hình |
 | Suy luận | CPU, `imgsz=320` |
 | Thời gian xử lý | Backend kiểm tra ngân sách 90 giây giữa các khung hình. Nginx đặt `proxy_read_timeout 110s`. Proxy Render có thể kết thúc yêu cầu sớm hơn. |
-| Render Free | 512 MB RAM, CPU dùng chung, đĩa tạm và có thể khởi động nguội. [Render Free](https://render.com/docs/free) · [Render Pricing](https://render.com/pricing) |
+| Render Free | 512 MB RAM, CPU dùng chung, đĩa tạm. Web Service chuyển sang trạng thái ngủ sau 15 phút không nhận lưu lượng. [Render Free](https://render.com/docs/free) · [Render Pricing](https://render.com/pricing) |
 
 Điểm tin cậy phản ánh dự đoán của mô hình. Đối tượng nhỏ, tối hoặc bị che khuất có thể bị bỏ sót. Hướng cải tiến là sử dụng phản hồi nhị phân cho ảnh và video để giảm chi phí Base64, sau đó đo lại thời gian truyền.
 
@@ -132,32 +138,47 @@ curl -sS -F 'file=@test.jpg' -F confidence=0.25 \
 | Root Directory | `backend` | `frontend` |
 | Build | Runtime Docker, Dockerfile `./Dockerfile`, build context `.` | `npm ci && npm run build` |
 | Chạy hoặc xuất bản | CMD của image, bind `0.0.0.0:$PORT` | Publish Directory `dist` |
-| Kiểm tra và cập nhật | Gói Free, Health Check Path `/health`, Auto-Deploy **On Commit** | Build lại sau khi đổi biến Vite |
+| Kiểm tra và cập nhật | Gói Free, Health Check Path `/health`, Auto-Deploy **On Commit** | Auto-Deploy **On Commit**, build lại sau khi đổi biến Vite |
 
-1. Tạo Web Service và xác minh `GET /health` qua HTTPS. [Render Docker](https://render.com/docs/docker) · [Health Checks](https://render.com/docs/health-checks) · [Auto-Deploy](https://render.com/docs/deploys)
-2. Tạo Static Site với `NODE_VERSION=22.24.0` và `VITE_API_BASE_URL` bằng origin HTTPS của backend. [Render Static Sites](https://render.com/docs/static-sites)
-3. Cập nhật `CORS_ORIGINS` của backend bằng origin HTTPS của Static Site, sau đó triển khai lại. Biến backend và cấu hình bí mật phát sinh được quản lý trong dashboard. Biến `VITE_*` được đưa vào JavaScript công khai.
-4. Nghiệm thu từ trình duyệt ngoài nhóm bằng ảnh, video mẫu, tình huống lỗi 4xx và health check. Sau khi xác minh, cập nhật hai URL giữ chỗ ở đầu tài liệu. Khởi động dịch vụ trước phiên demo vài phút và duy trì khả năng truy cập đến khi chấm điểm.
+1. Tạo Web Service từ repo GitHub. Đặt `YOLO_MODEL=yolo11n.pt`, `MAX_UPLOAD_MB=20`, `DEFAULT_CONFIDENCE=0.25` và để Render cấp `PORT`. Để trống `CORS_ORIGINS` trong lần triển khai đầu. Xác minh `GET /health` tại URL HTTPS do Render cấp. [Render Docker](https://render.com/docs/docker) · [Health Checks](https://render.com/docs/health-checks) · [Auto-Deploy](https://render.com/docs/deploys)
+2. Tạo Static Site với `NODE_VERSION=22.21.0` và `VITE_API_BASE_URL` bằng origin HTTPS của backend, bỏ dấu `/` cuối. Render quản lý chứng chỉ TLS và chuyển HTTP sang HTTPS ở edge. [Render Static Sites](https://render.com/docs/static-sites) · [Render Web Services](https://render.com/docs/web-services)
+3. Đặt `CORS_ORIGINS` của backend bằng origin HTTPS của Static Site, bỏ dấu `/` cuối, rồi triển khai lại. Quản lý biến backend và secret phát sinh trong dashboard. Biến `VITE_*` được đưa vào JavaScript công khai.
+4. Kiểm tra HTTPS, `/health`, upload ảnh/video và lỗi 4xx từ trình duyệt. Cập nhật bảng URL sau khi xác minh. Truy cập `/health` vài phút trước demo để xử lý độ trễ khởi động nguội.
 
 **Khôi phục phiên bản.** Chọn bản ổn định tại **Deploys → Rollback** nếu khả dụng. Phương án khác là **Manual Deploy → Deploy a specific commit** với SHA ổn định hoặc revert commit lỗi trên `main`. Sau khi khôi phục, kiểm tra biến môi trường, health và CORS, rồi bật lại Auto-Deploy nếu cấu hình đã thay đổi. [Render Rollbacks](https://render.com/docs/rollbacks)
 
-## Kết quả kiểm thử cục bộ
+## Kết quả kiểm thử
 
-| Hạng mục | Kết quả đã xác nhận |
+| Hạng mục | Kết quả trên WSL2 và Docker Desktop |
 | --- | --- |
-| WSL2 | 5/5 test pytest đạt. Swagger UI, health và upload ảnh/video hoạt động với mô hình YOLO thật. |
-| Docker Compose | Hai container healthy. Chỉ Nginx publish cổng 8080. Backend chạy với UID 10001. |
-| Chrome trên Windows | Hiển thị ảnh có khung nhận diện, phát và tải MP4 H.264, báo lỗi ảnh JPG hỏng. |
-| Kiểm tra qua Nginx | JPG giả trả 400, tệp quá lớn trả 413, clip quá 5 giây trả 422. Ảnh mẫu có 4 lượt phát hiện người và 1 lượt phát hiện xe buýt. Clip 10 khung hình có 40 lượt phát hiện cộng dồn. |
-| Container giới hạn tài nguyên | Với `PORT=10000` và giới hạn 512 MiB, health trả 200 và hai tệp mẫu được xử lý thành công. `docker stats` ghi 292,2 MiB sau hai yêu cầu. |
+| WSL2 | Build Vite thành công. Pytest đạt 5/5 với một cảnh báo deprecation của Starlette. Swagger UI và health trả 200. |
+| Docker Compose | `docker compose up --build -d --wait` thành công, hai container healthy. Chỉ Nginx publish cổng 8080. Backend chạy với UID 10001. |
+| Chromium trên WSL2 | Hiển thị ảnh có khung nhận diện, phát và tải MP4 H.264 qua Vite và qua Nginx. Ảnh mẫu có 4 lượt người và 1 lượt xe buýt. Clip mẫu có 50 lượt phát hiện trên 10 khung hình. |
+| Kiểm tra đầu vào | JPG giả trả 400, tệp quá lớn trả 413, clip quá 5 giây trả 422. Health vẫn trả 200. |
+| Container giới hạn tài nguyên | Với `PORT=10000`, 0,1 CPU và 512 MiB, health, ảnh và clip đều trả 200. Sau khi giữ suy luận ở một luồng CPU, lượt ảnh đầu giảm từ 61,6 xuống 13,8 giây. Lượt video mất 3,3 giây và `docker stats` ghi 295,2 MiB sau hai yêu cầu. |
 
-Frontend được build bằng `npm ci` và Vite. Trong phiên kiểm thử, backend được build bằng wheel chính thức từ PyPI/PyTorch đã đối chiếu SHA-256 do lượt tải trực tiếp qua pip chưa hoàn tất. Lệnh build chuẩn lấy thư viện từ các index khai báo trong `backend/requirements.txt`. Các số đo trên thuộc môi trường cục bộ. Kết quả Render chưa được thu thập.
+Build ngày 25/12/2026 sử dụng dependencies từ các index khai báo trong repository. [Bằng chứng HTTP](network/week1-http.txt) · [Kết quả Chromium](network/browser-checks.json) · [Output Docker Compose](network/week2-compose.txt) · [Giới hạn qua Nginx](network/week2-limits.txt)
+
+Trên Render Free ngày 25/12/2026, frontend, `/health` và `/docs` trả 200 qua HTTPS. OPTIONS cho phép đúng origin. Chromium hiển thị ảnh có khung nhận diện, phát và tải MP4. API ghi 255,2 ms cho ảnh và 2229,4 ms cho clip 10 khung hình. JPG hỏng, tệp quá kích thước và clip quá thời lượng lần lượt trả 400, 413 và 422. Backend nhận bản sửa thông qua Auto-Deploy từ `main`. [Ảnh demo Render](network/week3-demo.png) · [Trạng thái triển khai](network/week3-render.json) · [Kết quả Chromium](network/browser-checks.json) · [Giới hạn trên Render](network/week3-limits.txt)
+
+Health check sau 1001 giây nhàn rỗi mất 47,409 giây. Lượt kế tiếp mất 0,151 giây. [Số đo cold start](network/week3-cold.txt)
 
 ![Kết quả phát hiện đối tượng trên Chrome qua Docker Compose](docs/demo-image.png)
 
 [Ảnh kiểm thử bus.jpg của Ultralytics](https://github.com/ultralytics/ultralytics/blob/main/ultralytics/assets/bus.jpg)
 
 ## Nghiệm thu và demo
+
+Chuẩn bị ảnh công khai `bus.jpg` của Ultralytics dưới tên `20233351_test.jpg` và tạo clip 1 giây bằng FFmpeg. Đường dẫn ảnh dùng lại trong cả hai lượt bắt gói.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ultralytics/ultralytics/main/ultralytics/assets/bus.jpg \
+  -o /tmp/20233351_test.jpg
+export IMG=/tmp/20233351_test.jpg VIDEO=/tmp/yolo-test.mp4
+ffmpeg -loop 1 -framerate 10 -i "$IMG" -t 1 -an \
+  -vf 'scale=640:360:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=640:360:(ow-iw)/2:(oh-ih)/2' \
+  -c:v libx264 -pix_fmt yuv420p "$VIDEO"
+```
 
 | Thời lượng | Nội dung |
 | ---: | --- |
@@ -166,8 +187,14 @@ Frontend được build bằng `npm ci` và Vite. Trong phiên kiểm thử, bac
 | 4 phút | Trình bày sơ đồ giao thức và cổng, đối chiếu HTTP nội bộ với HTTPS bằng hai tệp PCAPNG. |
 | 2 phút | Trình bày một giới hạn có số đo, một hướng cải tiến và trả lời câu hỏi. Mỗi thành viên trả lời ít nhất một câu. |
 
-Các bằng chứng còn thiếu gồm phép đo cloud và hai tệp `network/week2.pcapng`, `network/week3.pcapng`. Quy trình thu thập và phần đã xác nhận được ghi theo từng câu hỏi. [NETWORK.md](NETWORK.md)
+Phân tích 15 câu hỏi và các phép đo được ghi trong [NETWORK.md](NETWORK.md). [PCAPNG Tuần 2](network/week2.pcapng) · [PCAPNG Tuần 3](network/week3.pcapng)
 
 ### Tự đánh giá cá nhân
 
-Phần tự đánh giá khoảng nửa trang của Trần Ngọc Dũng (20233351) đang chờ bổ sung. Nội dung gồm phần việc đã thực hiện, kết quả kiểm chứng, kiến thức mạng đã áp dụng và một điểm cần cải thiện.
+**Trần Ngọc Dũng (20233351) · Bản dự thảo dựa trên hồ sơ dự án, chờ xác nhận cá nhân.**
+
+Phần việc được ghi nhận trong repository gồm API FastAPI, tích hợp YOLO11 nano, giao diện React và môi trường Docker Compose. API kiểm tra loại tệp, kích thước và ràng buộc video trước hoặc trong quá trình suy luận. Frontend hiển thị khung nhận diện, độ tin cậy và thống kê, đồng thời hỗ trợ phát và tải MP4. Bộ kiểm thử bao phủ health, ảnh hợp lệ, ảnh hỏng, giới hạn upload và CORS.
+
+Các phép thử cho thấy origin phụ thuộc cổng và hostname, còn CORS kiểm soát quyền đọc phản hồi trong trình duyệt. Docker bridge cung cấp tên dịch vụ nội bộ, Nginx chuyển tiếp upload qua một origin, và ánh xạ cổng công khai chỉ cần thiết ở frontend. So sánh HTTP trên bridge với HTTPS trên Render giúp phân biệt lớp mã hóa nội dung với metadata kết nối vẫn quan sát được.
+
+Điểm cần cải thiện là đo riêng thời gian truyền và xử lý trên nền tảng đích. Kết quả cục bộ cung cấp mốc so sánh cho độ trễ cold start, dung lượng Base64 và giới hạn CPU. Số đo trên Render là căn cứ để điều chỉnh tải demo theo tài nguyên thực tế.

@@ -1,0 +1,38 @@
+2026-12-25T03:04:56+07:00
+6.18.58.1-microsoft-standard-WSL2
+NAME                        IMAGE                 COMMAND                  SERVICE    CREATED              STATUS                        PORTS
+yolo-detection-backend-1    yolo-backend:local    "sh -c 'exec uvicorn…"   backend    About a minute ago   Up About a minute (healthy)   8000/tcp
+yolo-detection-frontend-1   yolo-frontend:local   "/docker-entrypoint.…"   frontend   About a minute ago   Up 49 seconds (healthy)       0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+uid=10001(yolo) gid=10001(yolo) groups=10001(yolo)
+[{"Subnet":"172.19.0.0/16","Gateway":"172.19.0.1"}] yolo-detection-backend-1=172.19.0.2/16 yolo-detection-frontend-1=172.19.0.3/16
+172.19.0.2        backend  backend
+nameserver 127.0.0.11
+Connecting to backend:8000 (172.19.0.2:8000)
+  HTTP/1.1 200 OK
+  date: Thu, 24 Dec 2026 20:04:56 GMT
+  server: uvicorn
+  content-length: 36
+  content-type: application/json
+  Connection: close
+
+writing to stdout
+-                    100% |********************************|    36  0:00:00 ETA
+written to stdout
+{"status":"ok","model":"yolo11n.pt"}Connecting to 127.0.0.1:8000 (127.0.0.1:8000)
+wget: can't connect to remote host (127.0.0.1): Connection refused
+frontend loopback refused
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      2048         0.0.0.0:8000      0.0.0.0:*    users:(("uvicorn",pid=1,fd=6))
+DNAT       tcp  --  0.0.0.0/0            0.0.0.0/0            tcp dpt:8080 to:172.19.0.3:80
+Capture interface: br-95a80d711979
+tcpdump: listening on br-95a80d711979, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+tcpdump: listening on br-95a80d711979, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+52 packets captured
+52 packets received by filter
+0 packets dropped by kernel
+backend-1  | INFO:     172.19.0.3:43414 - "POST /api/detect/image HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.3:41796 - "POST /api/detect/image HTTP/1.1" 200 OK
+frontend-1  | 2026/12/24 20:04:25 [warn] 30#30: *2 a client request body is buffered to a temporary file /var/cache/nginx/client_temp/0000000001, client: 172.19.0.1, server: , request: "POST /api/detect/image HTTP/1.1", host: "localhost:8080"
+frontend-1  | 172.19.0.1 - - [24/Dec/2026:20:04:26 +0000] "POST /api/detect/image HTTP/1.1" 200 480470 "-" "curl/8.5.0" "-"
+frontend-1  | 2026/12/24 20:04:58 [warn] 36#36: *9 a client request body is buffered to a temporary file /var/cache/nginx/client_temp/0000000002, client: 172.19.0.1, server: , request: "POST /api/detect/image HTTP/1.1", host: "localhost:8080"
+frontend-1  | 172.19.0.1 - - [24/Dec/2026:20:04:58 +0000] "POST /api/detect/image HTTP/1.1" 200 480469 "-" "curl/8.5.0" "-"

@@ -1,0 +1,13 @@
+Last controlled traffic completed at 2026-12-25T03:18:40+07:00
+No app requests from this test runner during the idle interval.
+First request after 1001 idle seconds at 2026-12-25T03:35:21+07:00
+Label DNS TCP_CONNECTED TLS_CONNECTED TTFB TOTAL HTTP MIME
+cold 0.035959 0.074547 0.111824 47.409355 47.409439 200 application/json
+warm 0.008117 0.035273 0.063228 0.150751 0.150826 200 application/json
+2026-12-24T20:33:29.380488943Z INFO:     Shutting down
+2026-12-24T20:33:29.456564944Z INFO:     Waiting for application shutdown.
+2026-12-24T20:33:29.457330871Z INFO:     Finished server process [1]
+2026-12-24T20:35:45.745288951Z INFO:     Started server process [1]
+2026-12-24T20:35:45.745344652Z INFO:     Waiting for application startup.
+2026-12-24T20:36:08.054042515Z INFO:     Application startup complete.
+2026-12-24T20:36:08.054335722Z INFO:     Uvicorn running on http://0.0.0.0:10000 (Press CTRL+C to quit)

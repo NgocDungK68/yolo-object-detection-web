@@ -1,0 +1,22 @@
+2026-12-25T03:18:20+07:00
+oversize.jpg
+HTTP/2 413
+date: Thu, 24 Dec 2026 20:18:25 GMT
+content-type: application/json
+rndr-id: 2d9c355e-dba1-40ef
+server: cloudflare
+x-render-origin-server: uvicorn
+cf-ray: a6f24b6b8da104d6-HKG
+{"detail":"File tối đa 20 MiB."}
+long.mp4
+HTTP/2 422
+date: Thu, 24 Dec 2026 20:18:25 GMT
+content-type: application/json
+rndr-id: 64557e4b-8b70-4539
+server: cloudflare
+x-render-origin-server: uvicorn
+cf-ray: a6f24b8d5f8e5def-HKG
+{"detail":"Video tối đa 5 giây."}
+HTTP/2 200
+content-type: application/json
+{"status":"ok","model":"yolo11n.pt"}

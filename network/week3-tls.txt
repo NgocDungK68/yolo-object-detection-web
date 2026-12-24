@@ -1,0 +1,25 @@
+2026-12-25T03:18:19+07:00
+*   Trying 216.24.57.18:443...
+* Connected to yolo-20233351-api.onrender.com (216.24.57.18) port 443
+* ALPN: curl offers h2,http/1.1
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519 / id-ecPublicKey
+* ALPN: server accepted h2
+*  start date: Nov 19 21:53:13 2026 GMT
+*  expire date: Feb 17 22:53:10 2027 GMT
+*  issuer: C=US; O=Google Trust Services; CN=WE1
+* using HTTP/2
+* [HTTP/2] [1] OPENED stream for https://yolo-20233351-api.onrender.com/health
+* [HTTP/2] [1] [:method: GET]
+* [HTTP/2] [1] [:scheme: https]
+* [HTTP/2] [1] [:authority: yolo-20233351-api.onrender.com]
+* [HTTP/2] [1] [:path: /health]
+* [HTTP/2] [1] [user-agent: curl/8.5.0]
+* [HTTP/2] [1] [accept: */*]
+> GET /health HTTP/2
+< HTTP/2 200
+{"status":"ok","model":"yolo11n.pt"}
+issuer=C = US, O = Google Trust Services, CN = WE1
+notBefore=Nov 19 21:53:13 2026 GMT
+notAfter=Feb 17 22:53:10 2027 GMT
+http://yolo-20233351-web.onrender.com/ 301 https://yolo-20233351-web.onrender.com/
+http://yolo-20233351-api.onrender.com/ 301 https://yolo-20233351-api.onrender.com/

@@ -1,6 +1,6 @@
 # Kiến trúc
 
-## Local
+## Cục bộ
 
 ```mermaid
 flowchart LR

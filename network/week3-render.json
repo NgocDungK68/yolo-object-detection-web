@@ -1,0 +1,34 @@
+[
+  {
+    "name": "yolo-20233351-api",
+    "type": "web_service",
+    "url": "https://yolo-20233351-api.onrender.com",
+    "branch": "main",
+    "rootDir": "backend",
+    "runtime": "docker",
+    "plan": "free",
+    "healthCheckPath": "/health",
+    "autoDeployTrigger": "commit",
+    "deploy": {
+      "status": "live",
+      "createdAt": "2026-12-24T20:15:47.39958Z",
+      "commit": "87182e1f6533281b01d875b985b5ffe776674eab",
+      "trigger": "new_commit"
+    }
+  },
+  {
+    "name": "yolo-20233351-web",
+    "type": "static_site",
+    "url": "https://yolo-20233351-web.onrender.com",
+    "branch": "main",
+    "rootDir": "frontend",
+    "autoDeployTrigger": "commit",
+    "publishPath": "dist",
+    "deploy": {
+      "status": "live",
+      "createdAt": "2026-12-24T20:09:08.868748Z",
+      "commit": "048b0ef3d57b8708e96e6c851c9ef98ca2370f35",
+      "trigger": "manual"
+    }
+  }
+]

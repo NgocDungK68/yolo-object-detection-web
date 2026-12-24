@@ -1,0 +1,152 @@
+{
+  "local": {
+    "browser": "161.0.8219.4",
+    "url": "http://localhost:5173",
+    "status": [
+      {
+        "url": "http://localhost:8000/api/detect/image",
+        "status": 200,
+        "counts": {
+          "person": 4,
+          "bus": 1
+        },
+        "processing_ms": 123.7
+      },
+      {
+        "url": "http://localhost:8000/api/detect/video",
+        "status": 200,
+        "counts": {
+          "person": 40,
+          "bus": 10
+        },
+        "frames": 10,
+        "processing_ms": 239.5,
+        "playback": true,
+        "download": true
+      },
+      {
+        "url": "http://localhost:8000/api/detect/image",
+        "status": 400,
+        "detail": "Không đọc được nội dung JPG/PNG."
+      }
+    ],
+    "logs": [
+      {
+        "source": "network",
+        "level": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      }
+    ]
+  },
+  "compose": {
+    "browser": "161.0.8219.4",
+    "url": "http://localhost:8080",
+    "status": [
+      {
+        "url": "http://localhost:8080/api/detect/image",
+        "status": 200,
+        "counts": {
+          "person": 4,
+          "bus": 1
+        },
+        "processing_ms": 185.3
+      },
+      {
+        "url": "http://localhost:8080/api/detect/video",
+        "status": 200,
+        "counts": {
+          "person": 40,
+          "bus": 10
+        },
+        "frames": 10,
+        "processing_ms": 256.5,
+        "playback": true,
+        "download": true
+      },
+      {
+        "url": "http://localhost:8080/api/detect/image",
+        "status": 400,
+        "detail": "Không đọc được nội dung JPG/PNG."
+      }
+    ],
+    "logs": [
+      {
+        "source": "network",
+        "level": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      }
+    ]
+  },
+  "cors-off": {
+    "browser": "161.0.8219.4",
+    "url": "http://localhost:5173",
+    "status": [
+      {
+        "report": "TypeError: Failed to fetch"
+      }
+    ],
+    "logs": [
+      {
+        "source": "javascript",
+        "level": "error",
+        "text": "Access to fetch at 'http://localhost:8001/api/detect/image' from origin 'http://localhost:5173' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+      },
+      {
+        "source": "network",
+        "level": "error",
+        "text": "Failed to load resource: net::ERR_FAILED"
+      }
+    ],
+    "backend_access_log": "INFO:     127.0.0.1:39088 - \"POST /api/detect/image HTTP/1.1\" 200 OK"
+  },
+  "render": {
+    "browser": "161.0.8219.4",
+    "url": "https://yolo-20233351-web.onrender.com",
+    "status": [
+      {
+        "url": "https://yolo-20233351-api.onrender.com/api/detect/image",
+        "status": 200,
+        "counts": {
+          "person": 4,
+          "bus": 1
+        },
+        "processing_ms": 255.2
+      },
+      {
+        "url": "https://yolo-20233351-api.onrender.com/api/detect/video",
+        "status": 200,
+        "counts": {
+          "person": 40,
+          "bus": 10
+        },
+        "frames": 10,
+        "processing_ms": 2229.4,
+        "playback": true,
+        "download": true
+      },
+      {
+        "url": "https://yolo-20233351-api.onrender.com/api/detect/image",
+        "status": 400,
+        "detail": "Không đọc được nội dung JPG/PNG."
+      },
+      {
+        "url": "https://yolo-20233351-api.onrender.com/api/detect/image",
+        "method": "OPTIONS",
+        "status": 200,
+        "headers": {
+          "access-control-allow-headers": "Accept, Accept-Language, Content-Language, Content-Type, X-Demo-Preflight",
+          "access-control-allow-methods": "POST",
+          "access-control-allow-origin": "https://yolo-20233351-web.onrender.com",
+          "access-control-max-age": "600"
+        }
+      }
+    ],
+    "logs": [
+      {
+        "source": "network",
+        "level": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 ()"
+      }
+    ]
+  }
+}
