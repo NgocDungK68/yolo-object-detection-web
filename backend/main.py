@@ -126,7 +126,10 @@ async def detect(request, file, confidence, allowed, processor):
 
 
 def predict(model, frame, confidence):
-    return model.predict(frame, conf=confidence, imgsz=320, device="cpu", verbose=False)[0]
+    import torch
+
+    # A device object preserves the thread limit set at startup.
+    return model.predict(frame, conf=confidence, imgsz=320, device=torch.device("cpu"), verbose=False)[0]
 
 
 def boxes(result):
