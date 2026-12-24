@@ -1,0 +1,312 @@
+Ứng dụng web phát hiện đối tượng dùng Yolo –
+từ code đến cloud
+Học phần: Mạng máy tính,
+
+Giảng viên: TS. Phùng Kiều Hà
+
+Yêu cầu: xây dựng một ứng dụng web phát hiện đối tượng trong ảnh và video ngắn bằng YOLO, đóng gói
+bằng Docker và triển khai lên cloud. Ở mỗi bước, sinh viên phải giải thích được dữ liệu đi qua mạng như
+thế nào, dựa trên kiến thức của học phần Mạng máy tính.
+
+
+Thông tin chung
+ Mục                   Nội dung
+
+ Thời lượng            3 tuần, khoảng 8–10 giờ mỗi sinh viên mỗi tuần
+
+ Nhóm                  2–3 sinh viên
+
+ Backend               Python, FastAPI, Ultralytics YOLO (mô hình nano hoặc small đã huấn luyện sẵn)
+
+ Frontend              React + Vite: upload, xem trước, hiển thị kết quả
+
+ Hạ tầng               Git/GitHub (mức cơ bản), Docker, Docker Compose, Render (hoặc nền tảng cloud
+                       khác được giảng viên chấp nhận)
+
+ Công cụ mạng          Trình duyệt (DevTools), curl, dig, ss, Wireshark/tcpdump
+
+ Môi trường            Linux, hoặc WSL2 trên Windows
+
+
+Mục tiêu:
+Kết thúc mini project, sinh viên có thể:
+
+    1. Xây dựng một API backend nhận ảnh/video qua HTTP và trả kết quả phát hiện, cùng một
+       frontend gọi API đó.
+    2. Đóng gói frontend và backend thành container, chạy cùng nhau bằng một lệnh Docker Compose.
+    3. Triển khai ứng dụng lên cloud với URL HTTPS công khai và health check.
+    4. Giải thích đường đi của một yêu cầu qua các tầng (DNS, TCP, TLS, HTTP, NAT của Docker), có
+       bằng chứng từ file bắt gói và lệnh kiểm tra.
+
+
+
+
+                                                                                                    1/7
+Liên hệ kiến thức Mạng máy tính
+ Tuần       Kiến thức mạng dùng tới                                Chương liên quan
+
+ 1          Mô hình client-server, socket (IP:port), HTTP          Giới thiệu chung; Lớp Ứng dụng;
+            request/response, phương thức và mã trạng thái,
+            MIME, trễ và thông lượng
+
+ 2          Switch ảo (bridge), subnet và địa chỉ private,         Lớp Liên kết; Lớp Mạng; Lớp Ứng
+            NAT/port forwarding, DNS theo tên service              dụng
+
+ 3          DNS công khai, TCP và TLS 1.3, HTTPS, reverse          Lớp Giao vận; Lớp Ứng dụng; mở
+            proxy, health check, timeout                           rộng về bảo mật
+
+Mỗi tuần có một mục Câu hỏi mạng. Câu trả lời phải kèm bằng chứng (output lệnh, ảnh chụp DevTools
+hoặc Wireshark) và được nộp trong file NETWORK.md của repo.
+
+
+1. Web app YOLO và Git cơ bản
+Mục tiêu. Có một backend phát hiện đối tượng trong ảnh và video ngắn, một frontend để upload và
+xem kết quả, chạy được trên máy của nhóm và được lưu trên GitHub.
+
+Tài liệu. Ultralytics YOLO, FastAPI (phần Request Files, CORS), React, Vite, Pro Git (chương 1–2).
+
+Yêu cầu
+
+     •    Git tối thiểu: tạo repo nhóm trên GitHub; mọi thành viên biết clone, add, commit, push, pull;
+          có .gitignore loại trừ môi trường ảo, node_modules, file kết quả và file .env.
+     •    Hiểu luồng xử lý: trình duyệt → frontend → API backend → mô hình YOLO → response →
+          frontend hiển thị.
+     •    Backend FastAPI nạp mô hình YOLO một lần khi khởi động, không nạp lại theo từng request.
+     •    POST /api/detect/image nhận JPG, JPEG, PNG; trả về lớp đối tượng, độ tin cậy, toạ độ khung,
+          số lượng, thời gian xử lý, và ảnh đã vẽ khung (hoặc URL để lấy ảnh).
+     •    POST /api/detect/video nhận MP4 ngắn; xử lý từng khung hình, trả video đã vẽ khung và
+          bảng đếm tổng hợp.
+     •    GET /health trả trạng thái dịch vụ (dùng lại ở Tuần 2 và 3).
+     •    Kiểm tra loại và kích thước file; trả mã lỗi 4xx/5xx rõ ràng, server không được sập.
+     •    Frontend React: chọn và xem trước ảnh/video, chỉnh ngưỡng độ tin cậy, trạng thái đang xử lý,
+          thông báo lỗi, hiển thị kết quả.
+     •    Bật CORS chỉ cho đúng origin của frontend, không dùng *.
+     •    Ít nhất 3 test backend: health check, upload ảnh hợp lệ, file không hợp lệ.
+
+Sản phẩm nộp
+
+     •    Repo GitHub có thư mục backend/ và frontend/.
+     •    Trang tài liệu OpenAPI của FastAPI (/docs) hoạt động.
+     •    README: mục tiêu, thành viên, cách chạy cục bộ, danh sách endpoint, định dạng hỗ trợ, giới
+          hạn, ảnh chụp màn hình.
+
+                                                                                                       2/7
+   •      NETWORK.md phần Tuần 1.
+
+Tiêu chí nghiệm thu
+
+    ☐ Upload ảnh, kết quả đã vẽ khung hiển thị trên trình duyệt.
+    ☐ Upload video ngắn, xem hoặc tải được video kết quả.
+    ☐ Server vẫn chạy nhưng file không hợp lệ cho thông báo lỗi rõ ràng.
+    ☐ 3 test backend chạy qua bằng pytest.
+    ☐ Repo không chứa secret, môi trường ảo hay file sinh ra.
+
+Câu hỏi mạng (Tuần 1)
+
+   1. Chạy curl -v -F "file=@test.jpg" http://localhost:8000/api/detect/image . Chỉ ra
+      dòng request, header Content-Type (vì sao là multipart/form-data và boundary dùng để làm
+      gì), Content-Length và mã trạng thái. Backend đang lắng nghe ở địa chỉ IP và cổng nào (kiểm
+      tra bằng ss -ltnp)?
+   2. Frontend chạy ở http://localhost:5173, backend ở http://localhost:8000. Vì sao đây là
+      hai origin khác nhau? Tạm tắt CORS, chụp lỗi trong DevTools, và giải thích vì sao server vẫn trả
+      200 mà trình duyệt vẫn báo lỗi.
+   3. Gửi một file văn bản đổi đuôi thành .jpg, và một file vượt giới hạn. Backend trả mã nào (400,
+      413 hay 415)? Vì sao chọn mã đó?
+   4. Ước tính thời gian upload một video 20 MB qua đường lên 10 Mb/s và 100 Mb/s (bỏ qua trễ lan
+      truyền). So sánh với thời gian xử lý YOLO đo được trong response: phần nào chiếm nhiều thời
+      gian hơn?
+
+
+Tuần 2: Docker và Docker Compose
+Mục tiêu. Cả ứng dụng chạy giống hệt nhau trên mọi máy bằng một lệnh, không phụ thuộc Python hay
+Node.js cài trên máy từng thành viên.
+
+Tài liệu. Docker: Get started, Dockerfile reference, Docker Compose, Docker networking.
+
+Yêu cầu
+
+   •      Hiểu các khái niệm: image, container, layer, registry, volume, network, port, biến môi trường,
+          health check.
+   •      Dockerfile backend: tận dụng cache khi cài thư viện (copy requirements.txt trước mã nguồn),
+          chạy bằng user không phải root, server lắng nghe 0.0.0.0.
+   •      Dockerfile frontend nhiều giai đoạn (multi-stage): giai đoạn Node build React, giai đoạn nginx
+          phục vụ file tĩnh.
+   •      nginx của frontend chuyển tiếp mọi request /api/ tới http://backend:8000 (reverse proxy).
+          Nhờ vậy trình duyệt chỉ nói chuyện với một origin.
+   •      compose.yaml chạy frontend và backend trên cùng một mạng Docker; chỉ publish cổng của
+          frontend (ví dụ 8080:80), backend không mở cổng ra máy host.
+   •      Cấu hình bằng biến môi trường: tên mô hình, giới hạn kích thước upload, ngưỡng độ tin cậy mặc
+          định. Có file .env.example, không commit file .env.
+   •      Có .dockerignore để giảm dung lượng build context.
+
+
+                                                                                                    3/7
+   •      Health check cho container backend (gọi /health) và chính sách restart.
+   •      Xóa file tạm sau khi xử lý; chỉ dùng volume khi thật sự cần giữ kết quả.
+
+Sản phẩm nộp
+
+   •      Dockerfile backend, Dockerfile frontend, cấu hình nginx, compose.yaml, .dockerignore,
+          .env.example.
+   •      Chạy toàn bộ ứng dụng bằng một lệnh: docker compose up --build.
+   •      README bổ sung các lệnh build, run, stop, xem log, dọn dẹp.
+   •      File bắt gói week2.pcapng (xem câu 5) và NETWORK.md phần Tuần 2.
+
+Tiêu chí nghiệm thu
+
+    ☐ Nội dung README phải đảm bảo một người mới mới chỉ cần làm theo README là chạy được
+      ứng dụng bằng Docker.
+    ☐ Frontend gọi backend bằng tên service, không dùng địa chỉ IP hay localhost viết cứng.
+    ☐ Chỉ cổng cần thiết được mở ra trên máy host; các container báo trạng thái healthy.
+
+Câu hỏi mạng (Tuần 2)
+
+   1. Chạy docker network inspect cho mạng của project. Ghi lại subnet, gateway và địa chỉ IP của
+      từng container. Subnet này thuộc dải địa chỉ private nào? Vì sao hai máy khác nhau có thể có
+      container trùng địa chỉ mà không xung đột?
+   2. Trong container frontend, chạy getent hosts backend và xem /etc/resolv.conf. Tên
+      backend được phân giải thành địa chỉ nào, bởi DNS server nào? Vì sao gọi
+      http://localhost:8000 từ bên trong container frontend lại thất bại?
+   3. Code React chạy ở đâu: trong container frontend hay trong trình duyệt của người dùng? Từ đó
+      giải thích vì sao cần nginx chuyển tiếp /api/ tới backend, và vì sao cách này làm mất lỗi CORS
+      khi chạy cục bộ.
+   4. Chạy docker compose ps và sudo iptables -t nat -L -n. Tìm luật DNAT ứng với cổng 8080
+      đã publish và so sánh với bảng NAT/PAT trong bài giảng. Tạm đổi backend sang lắng nghe
+      127.0.0.1: health check có còn qua không? Giải thích bằng ss -ltnp trong container.
+   5. Bắt gói trên interface bridge của mạng Docker (sudo tcpdump -i br-<id> -w week2.pcapng)
+      trong lúc upload một ảnh. Trong Wireshark, chỉ ra: truy vấn DNS cho tên backend (nếu có), bắt
+      tay TCP giữa nginx và backend, HTTP POST chứa ảnh và response JSON. File này dùng lại trong
+      phần phân tích mạng ở Tuần 3.
+
+
+Tuần 3: Triển khai cloud và demo
+Mục tiêu. Ứng dụng chạy trên cloud với URL HTTPS công khai, người khác mở được mà không cần cài
+đặt gì; nhóm giải thích được đường đi của một yêu cầu từ trình duyệt tới mô hình YOLO.
+
+Tài liệu. Render: Docker deploys, Render: environment variables and secrets, Render: health checks,
+Render: static sites.
+
+Yêu cầu
+
+
+
+
+                                                                                                      4/7
+   •   Triển khai backend như một web service dựng từ Dockerfile trong repo GitHub; tự động triển
+       khai lại mỗi khi push lên nhánh main (không dùng CI/CD).
+   •   Backend lắng nghe 0.0.0.0 tại cổng do nền tảng cung cấp qua biến môi trường PORT.
+   •   Triển khai frontend như một static site, với biến môi trường chỉ tới URL HTTPS công khai của
+       backend.
+   •   Khai báo /health làm health-check path của backend.
+   •   Cấu hình biến môi trường và secret trên dashboard của nền tảng, không để trong mã nguồn.
+   •   Bật CORS chỉ cho đúng tên miền HTTPS của frontend.
+   •   Xử lý giới hạn của cloud: chỉ có CPU, bộ nhớ nhỏ, khởi động nguội (cold start), timeout của
+       request, giới hạn upload, ổ đĩa tạm. Dùng mô hình YOLO nhỏ; giới hạn thời lượng, độ phân giải
+       và kích thước video.
+   •   Ghi lại cách triển khai lại một phiên bản cũ khi bản mới bị lỗi.
+
+Sản phẩm nộp
+
+   •   URL frontend và URL health check của backend, hoạt động tại thời điểm chấm.
+   •   Hướng dẫn triển khai: biến môi trường, secret, health check, giới hạn, cách triển khai lại.
+   •   File bắt gói week3.pcapng và NETWORK.md phần Tuần 3.
+   •   Sơ đồ kiến trúc: trình duyệt, static site, backend, YOLO, GitHub, nền tảng cloud; ghi rõ giao thức
+       và cổng trên từng mũi tên.
+   •   Demo 10 phút.
+
+Tiêu chí nghiệm thu
+
+    ☐ Người ngoài nhóm mở được ứng dụng và phát hiện được đối tượng trong ảnh trên cloud.
+    ☐ Một video ngắn trong giới hạn đã ghi trong README được xử lý thành công trên cloud.
+    ☐ Không có secret nào lộ trong mã nguồn, mã chạy trên trình duyệt, log hay ảnh chụp.
+    ☐ Health check qua; README nêu rõ giới hạn về tài nguyên và kích thước file.
+
+Câu hỏi mạng (Tuần 3)
+
+   1. Chạy dig cho tên miền của frontend và của backend. Mỗi tên miền trả về bản ghi loại gì (A hay
+      CNAME), TTL bao nhiêu? Địa chỉ IP trả về là của container hay của proxy của nền tảng? Làm sao
+      biết?
+   2. Chạy curl -v https://<backend>/health. Ghi lại phiên bản TLS, bộ mã, tổ chức cấp chứng
+      chỉ, thời hạn chứng chỉ và giao thức HTTP được thương lượng (ALPN). Cần bao nhiêu vòng RTT
+      trước khi byte HTTP đầu tiên được gửi?
+   3. Ở Tuần 2, nginx làm mất lỗi CORS. Vì sao trên cloud lại cần cấu hình CORS? Chụp request
+      preflight OPTIONS và các header Access-Control-* trong DevTools.
+   4. Đo thời gian bằng curl -o /dev/null -s -w "%{time_namelookup} %{time_connect}
+      %{time_appconnect} %{time_starttransfer} %{time_total}\n" cho một request /health
+      sau khi dịch vụ nghỉ lâu và cho một request ngay sau đó. Tách thời gian DNS, TCP, TLS và thời
+      gian chờ server. Khởi động nguội làm chậm ở giai đoạn nào?
+   5. Upload một file vượt giới hạn và một video dài hơn mức cho phép. Ghi lại mã trạng thái. Mã đó
+      do ứng dụng FastAPI hay do proxy của nền tảng trả về? Dựa vào đâu để biết (header, nội dung
+      lỗi, log của backend)?
+
+
+                                                                                                      5/7
+    6. Bắt gói trên máy của mình (week3.pcapng) khi upload một ảnh lên bản cloud. Chỉ ra truy vấn
+       DNS, bắt tay TCP, ClientHello (tìm tên miền trong SNI) và ServerHello. So sánh với
+       week2.pcapng: ở bản cloud, người nghe lén trên đường đi còn thấy được những gì?
+
+Demo cuối tuần (10 phút). Chạy ứng dụng trên cloud với một ảnh và một video ngắn; đi qua sơ đồ kiến
+trúc và giải thích đường đi của một request qua các tầng; nêu một giới hạn thực tế kèm con số (thời gian
+upload, timeout, bộ nhớ) và một hướng cải tiến. Mỗi thành viên trả lời ít nhất một câu hỏi của giảng
+viên.
+
+
+Sản phẩm nộp
+Nộp một đường link repo GitHub; Repo phải có:
+
+    •   README: tổng quan, kiến trúc, cách chạy cục bộ, cách chạy bằng Docker, danh sách API, hướng
+        dẫn triển khai, giới hạn, hướng cải tiến; URL frontend và URL health check của backend.
+    •   NETWORK.md: câu trả lời cho 15 câu hỏi mạng của 3 tuần, mỗi câu có bằng chứng.
+    •   network/week2.pcapng và network/week3.pcapng, đã lọc chỉ còn các gói liên quan.
+    •   Sơ đồ kiến trúc có ghi giao thức và cổng.
+    •   Phần tự đánh giá cá nhân (nửa trang): đã làm gì, học được gì.
+
+ Tiêu chí                          Trọng số       Bằng chứng
+
+ Backend và tích hợp YOLO          20%            API đúng, kiểm tra đầu vào, nạp mô hình một lần,
+                                                  xử lý ảnh và video, test
+
+ Frontend                          10%            Upload, trạng thái đang xử lý, thông báo lỗi, hiển thị
+                                                  kết quả
+
+ Docker và khả năng tái lập        20%            Dockerfile, Compose, reverse proxy, cấu hình bằng
+                                                  biến môi trường, chạy bằng một lệnh
+
+ Triển khai cloud                  15%            URL hoạt động, health check, secret được giữ kín,
+                                                  giới hạn được ghi rõ
+
+ Phân tích mạng                    20%            NETWORK.md và 2 file pcapng: câu trả lời đúng, có
+                                                  bằng chứng, giải thích đúng tầng
+
+ Tài liệu và demo                  15%            README, sơ đồ kiến trúc, demo, trả lời câu hỏi của
+                                                  từng thành viên
+
+
+Lưu ý
+Giữ phạm vi nhỏ để có một ứng dụng chạy ổn định trên cloud và hiểu rõ nó, thay vì nhiều tính năng chạy
+chập chờn.
+
+    •   Dùng mô hình YOLO nano hoặc small đã huấn luyện sẵn; tự huấn luyện mô hình nằm ngoài
+        phạm vi mini-projects
+    •   Giới hạn video theo thời lượng, độ phân giải và kích thước file để tránh timeout và hết bộ nhớ.
+
+                                                                                                      6/7
+•   Không làm đăng nhập, cơ sở dữ liệu, hàng đợi, Kubernetes hay GPU. CI/CD (GitHub Actions)
+    không bắt buộc.
+•   Ưu tiên LUỒNG XỬ LÝ ẢNH chạy ổn định hơn một hệ thống xử lý video thời gian thực không ổn
+    định.
+•   Coi kết quả của mô hình là không chắc chắn: luôn hiển thị độ tin cậy và nêu rõ giới hạn.
+•   Secret: không commit file .env, token hay khóa; nếu lỡ đẩy lên thì thu hồi và tạo lại ngay, xóa
+    khỏi lịch sử không đủ.
+•   Bắt gói: chỉ bắt lưu lượng của chính máy và ứng dụng của nhóm. Để chống sao chép, tên file ảnh
+    upload trong cả hai file pcapng phải chứa MÃ SỐ SINH VIÊN (ví dụ MSSV_test.jpg).
+•   AI: được dùng công cụ AI để viết mã và tài liệu, nhưng phải ghi rõ trong README; phải giải thích
+    được mã và câu trả lời mạng trong demo.
+•   Tài nguyên cloud: dùng gói miễn phí; dịch vụ có thể ngủ khi không dùng, nên cần mở trước vài
+    phút trước khi demo. Giữ dịch vụ hoạt động đến khi có điểm.
+
+
+
+
+                                                                                                 7/7
+

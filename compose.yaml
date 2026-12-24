@@ -1,0 +1,33 @@
+name: yolo-detection
+services:
+  backend:
+    build: ./backend
+    image: yolo-backend:local
+    environment:
+      PORT: "8000"
+      YOLO_MODEL: ${YOLO_MODEL:-yolo11n.pt}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-20}
+      DEFAULT_CONFIDENCE: ${DEFAULT_CONFIDENCE:-0.25}
+      CORS_ORIGINS: ""
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  frontend:
+    build: ./frontend
+    image: yolo-frontend:local
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
